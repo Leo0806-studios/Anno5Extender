@@ -165,8 +165,10 @@
     <ClInclude Include="AddressTemplate.h" />
     <ClInclude Include="CAccess.h" />
     <ClInclude Include="CBehaviourAutoBuild.h" />
+    <ClInclude Include="CDIEngineInterface.h" />
     <ClInclude Include="CGameApp.h" />
     <ClInclude Include="CMainControll.h" />
+    <ClInclude Include="CRDStringW.h" />
     <ClInclude Include="CThirdPartyBehaviour.h" />
     <ClInclude Include="INIT.h" />
     <ClInclude Include="Log.h" />
@@ -190,8 +192,8 @@
       <TreatWarningAsError Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</TreatWarningAsError>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</MultiProcessorCompilation>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
-      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5039;4514;4865;4668;4100;4711;4710</DisableSpecificWarnings>
-      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5039;4514;4865;4668;4100;4711;4710</DisableSpecificWarnings>
+      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5039;4514;4865;4668;4100;4711;4710;4464</DisableSpecificWarnings>
+      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5039;4514;4865;4668;4100;4711;4710;4464</DisableSpecificWarnings>
       <TreatAngleIncludeAsExternal Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</TreatAngleIncludeAsExternal>
       <ExternalWarningLevel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">TurnOffAllWarnings</ExternalWarningLevel>
       <TreatAngleIncludeAsExternal Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</TreatAngleIncludeAsExternal>

@@ -55,6 +55,12 @@
     <Filter Include="Source Files\AddressLibrary">
       <UniqueIdentifier>{9d6b2985-912a-44f3-880b-8b355915d290}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\AddressLibrary\Anno2070\Runtime\Support">
+      <UniqueIdentifier>{dece4a9e-b58c-4f78-b46c-aaab7f18b042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AddressLibrary\Anno2070\Core\Strings">
+      <UniqueIdentifier>{a018efa9-6dda-48ab-b463-6fe14a8ea1e4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="INIT.cpp">
@@ -115,6 +121,12 @@
     </ClInclude>
     <ClInclude Include="CGameApp.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Runtime\Application</Filter>
+    </ClInclude>
+    <ClInclude Include="CDIEngineInterface.h">
+      <Filter>Header Files\AddressLibrary\Anno2070\Runtime\Support</Filter>
+    </ClInclude>
+    <ClInclude Include="CRDStringW.h">
+      <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
