@@ -21,12 +21,11 @@ template <>
 class BindingStatic<A5Ext::AddressLibrary::Anno2070::Runtime::Application::CGameApp> {
 public:
     // Deliberate compile blocker: never run a zero-RVA binding.
-    static_assert(false, "Unfinished binding template: fill every zero RVA and remove this assertion, or regenerate with --rva-map.");
     BindingStatic() {
 Logger::GlobalLog("Binding A5Ext::AddressLibrary::Anno2070::Runtime::Application::CGameAppfunctions to their addresses in the executable.");
-        CGameApp_initFileSystem = reinterpret_cast<DllEntry>(this->GetAddress(0x0)); // TODO: verified RVA
-        CGameApp_initInstance = reinterpret_cast<DllEntry>(this->GetAddress(0x0)); // TODO: verified RVA
-        CGameApp_runMainLoop = reinterpret_cast<DllEntry>(this->GetAddress(0x0)); // TODO: verified RVA
+        CGameApp_initFileSystem = reinterpret_cast<DllEntry>(this->GetAddress(0x133180)); // TODO: verified RVA
+        CGameApp_initInstance = reinterpret_cast<DllEntry>(this->GetAddress(0x134870)); // TODO: verified RVA
+        CGameApp_runMainLoop = reinterpret_cast<DllEntry>(this->GetAddress(0x1353e0)); // TODO: verified RVA
 Logger::GlobalLog("Binding A5Ext::AddressLibrary::Anno2070::Runtime::Application::CGameAppfunctions complete.");
     }
 

@@ -168,6 +168,7 @@
     <ClInclude Include="CDIEngineInterface.h" />
     <ClInclude Include="CGameApp.h" />
     <ClInclude Include="CMainControll.h" />
+    <ClInclude Include="CRDString.h" />
     <ClInclude Include="CRDStringW.h" />
     <ClInclude Include="CThirdPartyBehaviour.h" />
     <ClInclude Include="INIT.h" />

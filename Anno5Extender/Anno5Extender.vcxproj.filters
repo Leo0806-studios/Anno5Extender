@@ -128,5 +128,8 @@
     <ClInclude Include="CRDStringW.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
     </ClInclude>
+    <ClInclude Include="CRDString.h">
+      <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

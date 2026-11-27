@@ -1,10 +1,22 @@
 #pragma once
+#include <Windows.h>
 #include <map>
 #include <vector>
 #include "AddressTemplate.h"
 #include "CDIEngineInterface.h"
+#include "CRDString.h"
 #include "CRDStringW.h"
+#include "CGameApp.h"
 namespace A5Ext::AddressLibrary::Anno2070 {
+	namespace Network::mgwa {
+		class CMetaGameWebAdapterImpl;
+	}
+	namespace World::Management {
+		class CGameEngine;
+	}
+	namespace Gameplay::Triggers {
+		class CTriggerEngine;
+	}
 	namespace Diagnostics {
 		class CTimeKeeperDebugOutput;
 		class CGameInfoDebugOutput;
@@ -16,6 +28,12 @@ namespace A5Ext::AddressLibrary::Anno2070 {
 	}
 	namespace Audio {
 		class CSpeachManager;
+	}
+	namespace Runtime::Console {
+		class CConsole;
+	}
+	namespace Runtime::Support {
+		class CDispatcher;
 	}
 	namespace Runtime::Application {
 		class __declspec(novtable) CMainControl :public Support::CDIEngineInterface {
@@ -33,22 +51,39 @@ namespace A5Ext::AddressLibrary::Anno2070 {
 			unsigned char flagAtOffset0x56;
 			uint8_t : 8;//unknown bytes
 			void* renderState;
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
+			Placeholder<0x20> unknown32Bytes;
 			Placeholder<16> unrecovered_std_Tree;
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
+			Placeholder<0x10> unknown16Bytes;
 			Placeholder<24> unrecovered_std_vector;
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
-			uint64_t : 64;//unknown bytes
+			Placeholder<0x18> unknown24Bytes;
 			Audio::CSpeachManager* speachManager;
-			Placeholder<24> unknown24Bytes;
+			Placeholder<0xC> unknown16Bytes2;
+			Placeholder<0x18> unknown24Bytes2;
 			uint32_t : 32;//unknown bytes
-			Core::Strings::CRDStringW someWString;
+			Core::Strings::CRDStringW unknownWString;
+			World::Management::CGameEngine* gameEngine;
+			Placeholder<0x58> unknown88Bytes;
+			Network::mgwa::CMetaGameWebAdapterImpl* metaGameWebAdapter;
+			Placeholder<0x20> unknown32Bytes2;
+			Placeholder<0x10> unrecovered_std_Tree2;
+			Placeholder<0x38> unknown56Bytes;
+			Console::CConsole* console;
+			Support::CDispatcher* dispatcher;
 
+			uint64_t : 64;//unknown bytes
+			Placeholder<0x10> unrecovered_std_Tree3;
+			Placeholder<0x10> unrecovered_std_Tree4;
+			Placeholder<0x10> unrecovered_std_Tree5;
+			uint64_t : 64;//unknown bytes
+			int32_t controllDispatchGate;
+			int32_t ControllDispatchTimeout;
+			uint64_t : 64;//unknown bytes
+			CRITICAL_SECTION criticalSection;
+			uint64_t : 64;//unknown bytes
+			Core::Strings::CRDString unknownString;
+			Placeholder<0x40> unknown64Bytes;
+			CGameApp* gameApp;
+			uint8_t : 8;//unknown bytes
 			~CMainControl() = delete;
 			// Inherited via CDIEngineInterface
 			__declspec(dllimport) bool FilterKey(UI::Support::CKeyDef* key) override;
