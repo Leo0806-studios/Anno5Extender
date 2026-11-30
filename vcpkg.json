@@ -1,1 +1,9 @@
-{}
+{
+  "dependencies": [
+    "imgui",
+    "ini-cpp",
+    "nlohmann-json",
+    "safetyhook",
+    "tomlplusplus"
+  ]
+}
