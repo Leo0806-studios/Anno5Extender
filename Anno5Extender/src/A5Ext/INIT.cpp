@@ -1,10 +1,12 @@
-#include "INIT.h"
-#include "Plugins.h"
-#include "Module.h"
 #include <filesystem>
 #include <fstream>
 #include <atomic>
-#include "CBehaviourAutoBuild.h"
+#include "Plugins.h"
+#include "Module.h"
+#include "INIT.h"
+namespace A5Ext::AddressLibrary {
+	extern bool InitRuntimeBindings();
+}
 void A5Ext::Init()
 {
 	std::filesystem::path configPath = A5Ext::Module::GetInstance().GetFilePath().parent_path() / "Anno5Extender/config/config.txt";
@@ -27,7 +29,9 @@ void A5Ext::Init()
 	if (!std::filesystem::exists(logDir)) {
 		std::filesystem::create_directory(logDir);
 	}
-	AddressLibrary::InitializeCBehaviourAutoBuildBindings();
+	if (!AddressLibrary::InitRuntimeBindings()) {
+		throw std::runtime_error("Failed to initialize runtime bindings");
+	}
 	PluginRegistry::GetInstance().LoadAndRegisterPluginsFromDirectory(pluginDir.string());
 	PluginRegistry::GetInstance().InitAllPlugins();
 

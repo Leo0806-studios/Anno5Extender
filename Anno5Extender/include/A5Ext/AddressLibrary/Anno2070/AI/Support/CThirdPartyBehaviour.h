@@ -1,5 +1,5 @@
 #pragma once
-#include "AddressTemplate.h"
+#include "AddressLibrary/AddressTemplate.h"
 namespace A5Ext::AddressLibrary::Anno2070::AI::Support {
 	class CThridPartyBehaviourManager;
 	class __declspec(novtable) CThirdPartyBehaviour {

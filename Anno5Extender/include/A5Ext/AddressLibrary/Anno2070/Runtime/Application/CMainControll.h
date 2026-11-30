@@ -2,11 +2,11 @@
 #include <Windows.h>
 #include <map>
 #include <vector>
-#include "AddressTemplate.h"
-#include "CDIEngineInterface.h"
-#include "CRDString.h"
-#include "CRDStringW.h"
-#include "CGameApp.h"
+#include "AddressLibrary/AddressTemplate.h"
+#include "AddressLibrary/Anno2070/Runtime/Support/CDIEngineInterface.h"
+#include "AddressLibrary/Anno2070/Core/Strings/CRDString.h"
+#include "AddressLibrary/Anno2070/Core/Strings/CRDStringW.h"
+#include "AddressLibrary/Anno2070/Runtime/Application/CGameApp.h"
 namespace A5Ext::AddressLibrary::Anno2070 {
 	namespace Network::mgwa {
 		class CMetaGameWebAdapterImpl;

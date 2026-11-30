@@ -1,9 +1,9 @@
 #pragma once
-#include "Macros.h"
 #include <string>
 #include <filesystem>
 #include <fstream>
 #include <utility>
+#include "Macros.h"
 #pragma warning(push)
 #pragma warning(disable:4820)
 namespace A5Ext {

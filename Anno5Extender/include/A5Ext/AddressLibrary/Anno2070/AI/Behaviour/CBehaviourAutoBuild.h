@@ -3,8 +3,8 @@
 
 #include <vector>
 #include <cstdint>
-#include "CThirdPartyBehaviour.h"
-#include "AddressTemplate.h"
+#include "AddressLibrary/Anno2070/AI/Support/CThirdPartyBehaviour.h"
+#include "AddressLibrary/AddressTemplate.h"
 #pragma warning(push)
 #pragma warning(disable:4265)
 namespace A5Ext::AddressLibrary::Anno2070::AI::Behaviour {

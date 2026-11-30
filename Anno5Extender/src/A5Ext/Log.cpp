@@ -1,6 +1,6 @@
+#include <mutex>
 #include "Log.h"
 #include "Module.h"
-#include <mutex>
 namespace A5Ext {
 	AnnoDll void Logger::flush()
 	{

@@ -152,30 +152,29 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="CBehaviourAutoBuild.cpp" />
-    <ClCompile Include="CGameApp.cpp" />
-    <ClCompile Include="CMainControll.cpp" />
-    <ClCompile Include="dllmain.cpp" />
-    <ClCompile Include="INIT.cpp" />
-    <ClCompile Include="Log.cpp" />
-    <ClCompile Include="Module.cpp" />
-    <ClCompile Include="Plugins.cpp" />
+    <ClCompile Include="src\A5Ext\AddressLibrary\IntitRuntimeBindings.cpp" />
+    <ClCompile Include="src\dllmain.cpp" />
+    <ClCompile Include="src\A5Ext\INIT.cpp" />
+    <ClCompile Include="src\A5Ext\Log.cpp" />
+    <ClCompile Include="src\A5Ext\Module.cpp" />
+    <ClCompile Include="src\A5Ext\Plugins.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AddressTemplate.h" />
-    <ClInclude Include="CAccess.h" />
-    <ClInclude Include="CBehaviourAutoBuild.h" />
-    <ClInclude Include="CDIEngineInterface.h" />
-    <ClInclude Include="CGameApp.h" />
-    <ClInclude Include="CMainControll.h" />
-    <ClInclude Include="CRDString.h" />
-    <ClInclude Include="CRDStringW.h" />
-    <ClInclude Include="CThirdPartyBehaviour.h" />
-    <ClInclude Include="INIT.h" />
-    <ClInclude Include="Log.h" />
-    <ClInclude Include="Macros.h" />
-    <ClInclude Include="Module.h" />
-    <ClInclude Include="Plugins.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Graphics\Rendering\CDirect3D.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\World\Objects\CAccess.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Behaviour\CBehaviourAutoBuild.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Support\CDIEngineInterface.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Application\CGameApp.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Application\CMainControll.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDString.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDStringW.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Support\CThirdPartyBehaviour.h" />
+    <ClInclude Include="include\A5Ext\INIT.h" />
+    <ClInclude Include="include\A5Ext\Log.h" />
+    <ClInclude Include="include\A5Ext\Macros.h" />
+    <ClInclude Include="include\A5Ext\Module.h" />
+    <ClInclude Include="include\A5Ext\Plugins.h" />
   </ItemGroup>
   <PropertyGroup />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -199,6 +198,8 @@
       <ExternalWarningLevel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">TurnOffAllWarnings</ExternalWarningLevel>
       <TreatAngleIncludeAsExternal Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</TreatAngleIncludeAsExternal>
       <ExternalWarningLevel Condition="'$(Configuration)|$(Platform)'=='Release|x64'">TurnOffAllWarnings</ExternalWarningLevel>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)include\A5Ext;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)include\A5Ext;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

@@ -1,9 +1,9 @@
 #include <format>
-#include "Plugins.h"
 #include <filesystem>
 #include <memory>
 #include <stdexcept>
 #include "Module.h"
+#include "Plugins.h"
 
 #include "Log.h"
 namespace A5Ext {

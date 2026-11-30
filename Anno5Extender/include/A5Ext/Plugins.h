@@ -4,10 +4,10 @@
 #pragma warning(pop)
 #include <vector>
 #include <cstdint>
-#include "Macros.h"
 #include <unordered_map>
 #include  <string>
 #include <array>
+#include "Macros.h"
 namespace A5Ext {
 #pragma warning(push)
 #pragma warning(disable:4820) // Alignment padding for the plugin initialization flag.

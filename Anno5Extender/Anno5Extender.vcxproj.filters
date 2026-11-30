@@ -63,73 +63,70 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="INIT.cpp">
+    <ClCompile Include="src\A5Ext\INIT.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="dllmain.cpp">
+    <ClCompile Include="src\dllmain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Module.cpp">
+    <ClCompile Include="src\A5Ext\Module.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Plugins.cpp">
+    <ClCompile Include="src\A5Ext\Plugins.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Log.cpp">
+    <ClCompile Include="src\A5Ext\Log.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="CBehaviourAutoBuild.cpp">
-      <Filter>Source Files\AddressLibrary</Filter>
-    </ClCompile>
-    <ClCompile Include="CMainControll.cpp">
-      <Filter>Source Files\AddressLibrary</Filter>
-    </ClCompile>
-    <ClCompile Include="CGameApp.cpp">
-      <Filter>Source Files\AddressLibrary</Filter>
+    <ClCompile Include="src\A5Ext\AddressLibrary\IntitRuntimeBindings.cpp">
+      <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AddressTemplate.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h">
       <Filter>Header Files\AddressLibrary</Filter>
     </ClInclude>
-    <ClInclude Include="CMainControll.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Application\CMainControll.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Runtime\Application</Filter>
     </ClInclude>
-    <ClInclude Include="CBehaviourAutoBuild.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Behaviour\CBehaviourAutoBuild.h">
       <Filter>Header Files\AddressLibrary\Anno2070\AI\Behaviours</Filter>
     </ClInclude>
-    <ClInclude Include="CThirdPartyBehaviour.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Support\CThirdPartyBehaviour.h">
       <Filter>Header Files\AddressLibrary\Anno2070\AI\Support</Filter>
     </ClInclude>
-    <ClInclude Include="CAccess.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\World\Objects\CAccess.h">
       <Filter>Header Files\AddressLibrary\Anno2070\World\Objects</Filter>
     </ClInclude>
-    <ClInclude Include="INIT.h">
+    <ClInclude Include="include\A5Ext\INIT.h">
       <Filter>Header Files\Extender</Filter>
     </ClInclude>
-    <ClInclude Include="Module.h">
+    <ClInclude Include="include\A5Ext\Module.h">
       <Filter>Header Files\Extender</Filter>
     </ClInclude>
-    <ClInclude Include="Plugins.h">
+    <ClInclude Include="include\A5Ext\Plugins.h">
       <Filter>Header Files\Extender</Filter>
     </ClInclude>
-    <ClInclude Include="Macros.h">
+    <ClInclude Include="include\A5Ext\Macros.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Log.h">
+    <ClInclude Include="include\A5Ext\Log.h">
       <Filter>Header Files\Extender</Filter>
     </ClInclude>
-    <ClInclude Include="CGameApp.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Application\CGameApp.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Runtime\Application</Filter>
     </ClInclude>
-    <ClInclude Include="CDIEngineInterface.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Support\CDIEngineInterface.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Runtime\Support</Filter>
     </ClInclude>
-    <ClInclude Include="CRDStringW.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDStringW.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
     </ClInclude>
-    <ClInclude Include="CRDString.h">
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDString.h">
       <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Graphics\Rendering\CDirect3D.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

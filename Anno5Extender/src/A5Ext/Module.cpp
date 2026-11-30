@@ -2,10 +2,10 @@
 #include <Windows.h>
 #include <bcrypt.h>
 #pragma warning(pop)
-#include "Module.h"
 #include <vector>
 #include <optional>
 #include <filesystem>
+#include "Module.h"
 
 #pragma comment(lib, "bcrypt.lib")
 

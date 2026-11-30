@@ -1,7 +1,7 @@
 #pragma once
-#include "AddressTemplate.h"
 #include <cstdint>
 #include <Windows.h>
+#include "AddressLibrary/AddressTemplate.h"
 namespace  A5Ext::AddressLibrary::Anno2070::Runtime {
 	namespace Jobs {
 		class CProcessGameJob;
