@@ -1,3 +1,7 @@
 LIBRARY upc_r2_loader64
 EXPORTS
     UPC_Init=Proxy_UPC_Init @31
+    UPC_Update=Proxy_UPC_Update @97
+    A5Proxy_RegisterHook @102
+    A5Proxy_UnregisterHook @103
+    A5Proxy_GetFunctionInfo @104

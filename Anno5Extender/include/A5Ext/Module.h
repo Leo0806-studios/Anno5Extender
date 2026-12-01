@@ -26,6 +26,7 @@ namespace A5Ext {
 		static void DisplayErrorMessageBoxAndExit(const char* message, const char* title);
 
 	public:
+		constexpr static std::string_view ExtenderDirName = "Anno5Extender";
 		static std::optional<std::array<uint8_t, 32>> GetSha256FromFile(HMODULE moduleHandle);
 		AnnoDll static Module& GetInstance();
 		HMODULE GetHandle() const noexcept {

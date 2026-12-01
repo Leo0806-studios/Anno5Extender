@@ -17,6 +17,7 @@ namespace A5Ext {
 		HMODULE moduleHandle = nullptr;
 		bool initialized = false;
 		std::array<uint8_t, 256 / 8> sha256{{0}};
+		uint64_t version = 0;
 	public:
 		Plugin(HMODULE moduleHandle, const std::string& pluginName);
 		bool Init() {
@@ -31,6 +32,12 @@ namespace A5Ext {
 				shutdown();
 				initialized = false;
 			}
+		}
+		const std::array<uint8_t, 256 / 8>& GetSha256() const {
+			return sha256;
+		}
+		uint64_t GetVersion() const {
+			return version;
 		}
 	};
 
@@ -47,5 +54,22 @@ namespace A5Ext {
 		AnnoDll Plugin* GetPlugin(const std::string& name);
 
 		AnnoDll void LoadAndRegisterPluginsFromDirectory(const std::string& directoryPath);
+		AnnoDll bool HasPlugin(const std::string& name) {
+			return plugins.contains(name);
+		}
+		AnnoDll bool HasPlugin(const std::array<uint8_t, 256 / 8>& sha256) {
+			auto it = std::ranges::find_if(plugins, [&sha256](const auto& pair) {
+				const auto& plugin = pair.second;
+				return plugin && plugin->GetSha256() == sha256;
+				});
+			return it != plugins.end();
+		}
+		AnnoDll bool HasPlugin(const std::string& name, uint64_t version) {
+			auto it = std::ranges::find_if(plugins, [&name, version](const auto& pair) {
+				const auto& plugin = pair.second;
+				return plugin && pair.first == name && plugin->GetVersion() == version;
+				});
+			return it != plugins.end();
+		}
 	};
 }

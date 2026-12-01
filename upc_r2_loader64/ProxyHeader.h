@@ -101,7 +101,7 @@ namespace A5ext::Proxy::Generated {
 #pragma comment(linker, "/export:UPC_TicketGet=upc_r2_loader64_anno_original.UPC_TicketGet,@94")
 #pragma comment(linker, "/export:UPC_TicketGet_Extended=upc_r2_loader64_anno_original.UPC_TicketGet_Extended,@95")
 #pragma comment(linker, "/export:UPC_Uninit=upc_r2_loader64_anno_original.UPC_Uninit,@96")
-#pragma comment(linker, "/export:UPC_Update=upc_r2_loader64_anno_original.UPC_Update,@97")
+// UPC_Update @97 is the typed observer wrapper in UpcUpdate.cpp / .def.
 #pragma comment(linker, "/export:UPC_UserFree=upc_r2_loader64_anno_original.UPC_UserFree,@98")
 #pragma comment(linker, "/export:UPC_UserGet=upc_r2_loader64_anno_original.UPC_UserGet,@99")
 #pragma comment(linker, "/export:UPC_UserPlayedWithAdd=upc_r2_loader64_anno_original.UPC_UserPlayedWithAdd,@100")

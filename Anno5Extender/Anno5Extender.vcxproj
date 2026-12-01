@@ -153,6 +153,8 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\A5Ext\AddressLibrary\IntitRuntimeBindings.cpp" />
+    <ClCompile Include="src\A5Ext\Config.cpp" />
+    <ClCompile Include="src\A5Ext\Patcher.cpp" />
     <ClCompile Include="src\dllmain.cpp" />
     <ClCompile Include="src\A5Ext\INIT.cpp" />
     <ClCompile Include="src\A5Ext\Log.cpp" />
@@ -170,10 +172,13 @@
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDString.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Core\Strings\CRDStringW.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Support\CThirdPartyBehaviour.h" />
+    <ClInclude Include="include\A5Ext\Config.h" />
     <ClInclude Include="include\A5Ext\INIT.h" />
     <ClInclude Include="include\A5Ext\Log.h" />
     <ClInclude Include="include\A5Ext\Macros.h" />
     <ClInclude Include="include\A5Ext\Module.h" />
+    <ClInclude Include="include\A5Ext\NotImplementedException.h" />
+    <ClInclude Include="include\A5Ext\Patcher.h" />
     <ClInclude Include="include\A5Ext\Plugins.h" />
   </ItemGroup>
   <PropertyGroup />
@@ -195,8 +200,8 @@
       <TreatWarningAsError Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</TreatWarningAsError>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</MultiProcessorCompilation>
       <MultiProcessorCompilation Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</MultiProcessorCompilation>
-      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5039;4514;4865;4668;4100;4711;4710;4464</DisableSpecificWarnings>
-      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5039;4514;4865;4668;4100;4711;4710;4464</DisableSpecificWarnings>
+      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">5039;4514;4865;4668;4100;4711;4710;4464;4820;5045;4866</DisableSpecificWarnings>
+      <DisableSpecificWarnings Condition="'$(Configuration)|$(Platform)'=='Release|x64'">5039;4514;4865;4668;4100;4711;4710;4464;4820;5045;4866</DisableSpecificWarnings>
       <TreatAngleIncludeAsExternal Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</TreatAngleIncludeAsExternal>
       <ExternalWarningLevel Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">TurnOffAllWarnings</ExternalWarningLevel>
       <TreatAngleIncludeAsExternal Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</TreatAngleIncludeAsExternal>

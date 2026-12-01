@@ -3,6 +3,8 @@
 #include <bit>
 #include <type_traits>
 #include "Module.h"
+#include <concepts>
+#include <type_traits>
 namespace  A5Ext::AddressLibrary {
 	template <uint64_t RVA, typename T>
 	class AddressTemplate {
@@ -10,15 +12,24 @@ namespace  A5Ext::AddressLibrary {
 		using type = T;
 		inline static uint64_t address = 0;
 	public:
-		static T* Get() {
+		static T* Get() /*not any kind of function pointer*/ requires std::is_pointer_v<T>&&(!std::is_function_v<std::remove_pointer_t<T>>) {
 			if (address == 0) {
 				address = Module::GetInstance().GetBaseAddress() + rva;
 			}
 			return std::bit_cast<T*>(address);
 		}
+		static T Get()/* T is function pointer*/requires std::is_pointer_v<T>&& std::is_function_v<std::remove_pointer_t<T>> {
+			if (address == 0) {
+				address = Module::GetInstance().GetBaseAddress() + rva;
+			}
+			return std::bit_cast<T>(address);
+		}
 
 	};
-
+	template< auto memberFunc,typename T>
+	struct ValueSmuggler {
+		static T value;
+	};
 	using Undefined = void;
 	using Undefined8 = uint64_t;
 	using Undefined4 = uint32_t;

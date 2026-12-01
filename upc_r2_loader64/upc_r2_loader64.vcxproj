@@ -158,6 +158,7 @@
       <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebug</RuntimeLibrary>
       <RuntimeLibrary Condition="'$(Configuration)'!='Debug'">MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>Sync</ExceptionHandling>
     </ClCompile>
     <Link>
       <ModuleDefinitionFile>$(ProjectDir)upc_r2_loader64.def</ModuleDefinitionFile>
@@ -168,11 +169,41 @@
     <None Include="upc_r2_loader64.def" />
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="Loader.cpp" />
+    <ClCompile Include="UpcUpdate.cpp">
+      <!-- /EHs: the transparent C export must unwind leases if its original throws. -->
+      <ExceptionHandling>SyncCThrow</ExceptionHandling>
+    </ClCompile>
+    <ClCompile Include="HookRegistry.cpp" />
+    <ClCompile Include="ShutdownHook.cpp">
+      <ExceptionHandling>SyncCThrow</ExceptionHandling>
+    </ClCompile>
+    <ClCompile Include="vendor\minhook\src\buffer.c"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="vendor\minhook\src\hook.c"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="vendor\minhook\src\trampoline.c"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
+    <ClCompile Include="vendor\minhook\src\hde\hde64.c"><PrecompiledHeader>NotUsing</PrecompiledHeader></ClCompile>
     <ClInclude Include="Loader.h" />
     <ClInclude Include="ProxyHeader.h" />
+    <ClInclude Include="HookApi.h" />
+    <ClInclude Include="HookRegistry.h" />
+    <ClInclude Include="ShutdownHook.h" />
+    <None Include="vendor\minhook\LICENSE.txt" />
+    <None Include="vendor\minhook\UPSTREAM.md" />
   </ItemGroup>
   <Target Name="RequireX64Proxy" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(Platform)'!='x64'" Text="The Anno5 UPC proxy supports x64 only. Select the x64 solution platform." />
+  </Target>
+  <PropertyGroup Condition="'$(AnnoProxyFixtureBuild)'=='true'">
+    <_AnnoProxyFixtureHashValid>$([System.Text.RegularExpressions.Regex]::IsMatch('$(AnnoProxyFixtureBackendHash)', '^[0-9a-fA-F]{64}$'))</_AnnoProxyFixtureHashValid>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(AnnoProxyFixtureBuild)'=='true'">
+    <ClCompile>
+      <PreprocessorDefinitions>ANNO_PROXY_FIXTURE_BUILD;ANNO_PROXY_FIXTURE_BACKEND_SHA256=&quot;$(AnnoProxyFixtureBackendHash)&quot;;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'!='Debug'">MultiThreadedDLL</RuntimeLibrary>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Target Name="ValidateOwnedFixtureIdentity" BeforeTargets="ClCompile" Condition="'$(AnnoProxyFixtureBuild)'=='true'">
+    <Error Condition="'$(_AnnoProxyFixtureHashValid)'!='True'" Text="Owned fixture builds require a 64-hex AnnoProxyFixtureBackendHash." />
   </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

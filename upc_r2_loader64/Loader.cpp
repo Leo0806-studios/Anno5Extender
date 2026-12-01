@@ -1,4 +1,6 @@
 #include "Loader.h"
+#include "HookRegistry.h"
+#include "ShutdownHook.h"
 
 #include <bcrypt.h>
 #include <cstring>
@@ -106,7 +108,15 @@ DWORD CheckBackendHash() noexcept
 					text[2 * i] = digits[digest[i] >> 4];
 					text[2 * i + 1] = digits[digest[i] & 15];
 				}
-				result = std::strcmp(text, A5ext::Proxy::Generated::BackendSha256) == 0
+#if defined(ANNO_PROXY_FIXTURE_BUILD)
+#if !defined(ANNO_PROXY_FIXTURE_BACKEND_SHA256)
+#error Fixture builds require an explicit owned-backend SHA256.
+#endif
+				constexpr const char* expectedHash = ANNO_PROXY_FIXTURE_BACKEND_SHA256;
+#else
+				constexpr const char* expectedHash = A5ext::Proxy::Generated::BackendSha256;
+#endif
+				result = std::strcmp(text, expectedHash) == 0
 					? ERROR_SUCCESS
 					: ERROR_REVISION_MISMATCH;
 			}
@@ -175,6 +185,22 @@ void StartExtender() noexcept
 {
 	auto& state = GetLoaderState();
 	if (state.extenderInitializationAttempted.test_and_set(std::memory_order_relaxed)) return;
+	AcquireSRWLockExclusive(&state.lifecycleLock);
+	const bool stopping = state.shutdownRequested;
+	if (!stopping) state.coreStartPhase.store(1, std::memory_order_release);
+	ReleaseSRWLockExclusive(&state.lifecycleLock);
+	if (stopping) {
+		Log("extender_start_after_shutdown_skipped", ERROR_SHUTDOWN_IN_PROGRESS);
+		return;
+	}
+	struct FinishStart {
+		LoaderState& state;
+		~FinishStart() noexcept { state.coreStartPhase.store(2, std::memory_order_release); }
+	} finishStart{state};
+	// This native hook is a dedicated lifecycle boundary, not an SDK observer.
+	// Unsupported/changed images remain unpatched; original startup still forwards.
+	const DWORD hookStatus = Shutdown::Install(&RunExtenderShutdown);
+	Log("shutdown_hook_install", hookStatus);
 
 	state.extenderModule = LoadLibraryExW(
 		state.extenderPath, nullptr,
@@ -192,14 +218,70 @@ void StartExtender() noexcept
 	}
 
 	DWORD result = ERROR_UNHANDLED_EXCEPTION;
+	state.coreInitInvoked.store(true, std::memory_order_release);
 	try {
 		result = init();
 	}
 	catch (...) {
 		Log("extender_init_threw", result);
 	}
+	state.extenderInitialized.store(result == ERROR_SUCCESS, std::memory_order_relaxed);
+	state.coreInitFinished.store(true, std::memory_order_release);
 	Log("extender_init_finished", result);
 	// Retain the module because failed or partial initialization may register callbacks.
+}
+
+DWORD RunExtenderShutdown() noexcept
+{
+	const DWORD incomingError = GetLastError();
+	struct PreserveError {
+		DWORD value;
+		~PreserveError() noexcept { SetLastError(value); }
+	} preserve{incomingError};
+	auto& state = GetLoaderState();
+	if (Hooks::IsInsideSdkCall()) return ERROR_BUSY;
+	AcquireSRWLockExclusive(&state.lifecycleLock);
+	const auto phase = state.shutdownPhase.load(std::memory_order_acquire);
+	const bool starting = state.coreStartPhase.load(std::memory_order_acquire) == 1 ||
+		(state.coreInitInvoked.load(std::memory_order_acquire) &&
+		 !state.coreInitFinished.load(std::memory_order_acquire));
+	if (starting || phase != 0) {
+		const DWORD result = !starting && phase == 2
+			? state.shutdownResult.load(std::memory_order_acquire) : ERROR_BUSY;
+		ReleaseSRWLockExclusive(&state.lifecycleLock);
+		return result;
+	}
+	state.shutdownPhase.store(1, std::memory_order_release);
+	state.shutdownRequested = true;
+	ReleaseSRWLockExclusive(&state.lifecycleLock);
+
+	Log("extender_shutdown_begin");
+	const DWORD drained = Hooks::BeginShutdown(5000);
+	if (drained != ERROR_SUCCESS) {
+		state.shutdownResult.store(drained, std::memory_order_release);
+		state.shutdownPhase.store(0, std::memory_order_release); // Retry is safe: core not called.
+		Log("extender_shutdown_drain_failed", drained);
+		return drained;
+	}
+	const bool hasCore = state.coreInitInvoked.load(std::memory_order_acquire) && state.extenderModule;
+	const auto shutdown = hasCore
+		? reinterpret_cast<ExtenderShutdownFunction>(
+			GetProcAddress(state.extenderModule, ExtenderShutdownExportName)) : nullptr;
+	DWORD result = !hasCore ? ERROR_SUCCESS :
+		(shutdown ? ERROR_UNHANDLED_EXCEPTION : ERROR_PROC_NOT_FOUND);
+	if (shutdown) {
+		try { result = shutdown(); }
+		catch (...) { result = ERROR_UNHANDLED_EXCEPTION; }
+	}
+	if (result == ERROR_SUCCESS) {
+		state.extenderInitialized.store(false, std::memory_order_release);
+		result = Hooks::FinishShutdown();
+	}
+	state.shutdownResult.store(result, std::memory_order_release);
+	state.shutdownPhase.store(2, std::memory_order_release);
+	Log("extender_shutdown_finished", result);
+	// Core/plugin code stays loaded even on partial cleanup or a missing export.
+	return result;
 }
 
 } // namespace Anno5Proxy

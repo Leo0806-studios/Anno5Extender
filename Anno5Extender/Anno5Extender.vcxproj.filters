@@ -81,6 +81,12 @@
     <ClCompile Include="src\A5Ext\AddressLibrary\IntitRuntimeBindings.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\A5Ext\Config.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\A5Ext\Patcher.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h">
@@ -126,6 +132,15 @@
       <Filter>Header Files\AddressLibrary\Anno2070\Core\Strings</Filter>
     </ClInclude>
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Graphics\Rendering\CDirect3D.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\Config.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\Patcher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\NotImplementedException.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
