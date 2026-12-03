@@ -143,5 +143,20 @@
     <ClInclude Include="include\A5Ext\NotImplementedException.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Threading\CThread.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CBackgroundResourceLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Files\CBackgroundLoaderListener.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CConfigFile.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CFileChangeManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

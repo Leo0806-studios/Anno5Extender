@@ -1,9 +1,15 @@
 #pragma once
+#include <algorithm>
+#include <bit>
 #include <concepts>
 #include <cstddef>
+#include <limits>
+#include <ranges>
 #include <safetyhook.hpp>
+#include <stdexcept>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <variant>
 #include <vector>
 #include "AddressLibrary/AddressTemplate.h"
@@ -20,13 +26,13 @@ namespace A5Ext {
 	class Patcher {
 	public:
 		enum class HookPoint {
-			Inline, ///modifies the first few bytes of a function to jump to a custom function
-			Mid, ///modifies a few bytes in the middle of a function to jump to a custom function
-			Vmt ///modifies a vtable entry to point to a custom function
+			Inline,
+			Mid, 
+			Vmt 
 		};
 		struct PatcherResult {
 			bool succsess;
-			std::pair<uint64_t, size_t> key; //first is the address of the function, second is the index of the patch in the vector of patches for that function
+			std::pair<uint64_t, size_t> key; 
 		};
 	private:
 		class BinaryPatch {
@@ -42,6 +48,10 @@ namespace A5Ext {
 			bool CrossesPageBoundary;
 			uintptr_t address;
 		public:
+			BinaryPatch(const BinaryPatch&) = delete;
+			BinaryPatch& operator=(const BinaryPatch&) = delete;
+			AnnoDll BinaryPatch(BinaryPatch&& other) noexcept;
+			AnnoDll BinaryPatch& operator=(BinaryPatch&& other) noexcept;
 			AnnoDll BinaryPatch(uintptr_t address, std::vector<uint8_t> bytes);
 			AnnoDll ~BinaryPatch();
 		};
@@ -54,8 +64,11 @@ namespace A5Ext {
 				VmtHook///
 			};
 		private:
+			friend class Patcher;
 			std::variant<safetyhook::InlineHook, safetyhook::MidHook, safetyhook::VmtHook, BinaryPatch> patch;
 			PatchType type;
+		public:
+			~Patch() = default;
 			Patch(const Patch&) = delete;
 			Patch(Patch&& other) noexcept : patch(std::move(other.patch)), type(other.type) {}
 			Patch& operator=(const Patch&) = delete;
@@ -67,6 +80,7 @@ namespace A5Ext {
 
 				return *this;
 			}
+		private:
 			AnnoDll Patch(uint64_t address, std::vector<uint8_t> bytes);
 			AnnoDll Patch(uint64_t address, void* lambda, HookPoint point);
 		};
@@ -79,20 +93,26 @@ namespace A5Ext {
 			size_t funcAddress = std::bit_cast<size_t>(AddressLibrary::ValueSmuggler<func, AddressLibrary::DllEntry>::value);
 			auto doesExist = patches.find(funcAddress);
 			if (doesExist == patches.end()) {
-				Patch patch(funcAddress, lambda, point);
-				patches[funcAddress] = { patch };
-				return { true, funcAddress, 0 };
+				void* callback;
+				if constexpr (std::is_pointer_v<T>) callback = reinterpret_cast<void*>(lambda);
+				else callback = reinterpret_cast<void*>(+lambda);
+				Patch patch(funcAddress, callback, point);
+				patches[funcAddress].push_back(std::move(patch));
+				return { true,{ funcAddress, 0 } };
 			}
 			bool foundBinaryPatch = doesExist->second.end() != std::ranges::find_if(doesExist->second, [](const Patch& p) {
-				return std::holds_alternative<BinaryPatch>(p);
+				return std::holds_alternative<BinaryPatch>(p.patch);
 				});
 			if (foundBinaryPatch) {
-				return { false, funcAddress, 0 };
+				return { false,{ funcAddress, 0 } };
 			}
-			Patch patch(funcAddress, lambda, point);
-			doesExist->second.emplace_back(patch);
+			void* callback;
+			if constexpr (std::is_pointer_v<T>) callback = reinterpret_cast<void*>(lambda);
+			else callback = reinterpret_cast<void*>(+lambda);
+			Patch patch(funcAddress, callback, point);
+			doesExist->second.emplace_back(std::move(patch));
 
-			return { true, funcAddress,doesExist->second.size() - 1 };
+			return { true,{ funcAddress,doesExist->second.size() - 1 } };
 		}
 
 
@@ -102,77 +122,98 @@ namespace A5Ext {
 			size_t funcAddress = std::bit_cast<size_t>(AddressLibrary::ValueSmuggler<func, AddressLibrary::DllEntry>::value);
 			auto doesExist = patches.find(funcAddress);
 			if (doesExist == patches.end()) {
-				Patch patch(funcAddress, lambda, point);
-				patches[funcAddress] = { patch };
-				return { true, funcAddress, 0 };
+				void* callback;
+				if constexpr (std::is_pointer_v<T>) callback = reinterpret_cast<void*>(lambda);
+				else callback = reinterpret_cast<void*>(+lambda);
+				Patch patch(funcAddress, callback, point);
+				patches[funcAddress].push_back(std::move(patch));
+				return { true,{ funcAddress, 0 } };
 			}
 			bool foundBinaryPatch = doesExist->second.end() != std::ranges::find_if(doesExist->second, [](const Patch& p) {
-				return std::holds_alternative<BinaryPatch>(p);
+				return std::holds_alternative<BinaryPatch>(p.patch);
 				});
 			if (foundBinaryPatch) {
-				return { false, funcAddress, 0 };
+				return { false,{ funcAddress, 0 } };
 			}
-			Patch patch(funcAddress, lambda, point);
-			doesExist->second.emplace_back(patch);
+			void* callback;
+			if constexpr (std::is_pointer_v<T>) callback = reinterpret_cast<void*>(lambda);
+			else callback = reinterpret_cast<void*>(+lambda);
+			Patch patch(funcAddress, callback, point);
+			doesExist->second.emplace_back(std::move(patch));
 
-			return { true, funcAddress,doesExist->second.size() - 1 };
+			return { true,{ funcAddress,doesExist->second.size() - 1 } };
 		}
 		template<auto func, size_t  vtableIndex, typename T, typename T2>
 		static PatcherResult HookFunction(T lambda, T2* ObjectInstance) requires IsSimpleLambdaOrFunction<decltype(lambda)> {
 			throw NotImplementedException("Vmt hooks are not implemented yet");
-			return true;
+			return { true,{ 0, 0 } };
 		}
 
 		template <auto func>
 		static PatcherResult PatchFunction(int64_t offset, std::vector<uint8_t> bytes) {
 			size_t funcAddress = std::bit_cast<size_t>(AddressLibrary::ValueSmuggler<func, AddressLibrary::DllEntry>::value);
+			uintptr_t patchAddress;
+			if (offset >= 0) {
+				auto delta = static_cast<uint64_t>(offset);
+				if (delta > (std::numeric_limits<uintptr_t>::max)() - funcAddress) throw std::overflow_error("Patch offset overflow");
+				patchAddress = funcAddress + delta;
+			}
+			else {
+				auto delta = static_cast<uint64_t>(-(offset + 1)) + 1;
+				if (delta > funcAddress) throw std::overflow_error("Patch offset underflow");
+				patchAddress = funcAddress - delta;
+			}
 			auto doesExist = patches.find(funcAddress);
 			if (doesExist == patches.end()) {
-				Patch patch(funcAddress, offset, bytes);
-				patches[funcAddress] = { patch };
-				return { true, funcAddress, 0 };
+				Patch patch(patchAddress, std::move(bytes));
+				patches[funcAddress].push_back(std::move(patch));
+				return { true,{ funcAddress, 0 } };
 			}
 			if (doesExist->second.end() != std::ranges::find_if(doesExist->second, [](const Patch& p) {
-				return std::holds_alternative<safetyhook::InlineHook>(p.patch) 
+				return std::holds_alternative<safetyhook::InlineHook>(p.patch)
 					|| std::holds_alternative<safetyhook::MidHook>(p.patch)
 					|| std::holds_alternative<safetyhook::VmtHook>(p.patch);
 																})) {
-				return { false, funcAddress, 0 };
+				return { false,{ funcAddress, 0 } };
 			}
-			Patch patch(funcAddress, offset, bytes);
-			doesExist->second.emplace_back(patch);
+			Patch patch(patchAddress, std::move(bytes));
+			doesExist->second.emplace_back(std::move(patch));
 
-			return { true, funcAddress,doesExist->second.size() - 1 };
+			return { true,{ funcAddress,doesExist->second.size() - 1 } };
 		}
 
 		template<auto func, HookPoint point>
 		static PatcherResult RemoveHook(std::pair<uint64_t, size_t> key) requires (point != HookPoint::Vmt) {
+			auto expected = std::bit_cast<uint64_t>(AddressLibrary::ValueSmuggler<func, AddressLibrary::DllEntry>::value);
+			if (key.first != expected) return { false,{ key.first, 0 } };
 			auto it = patches.find(key.first);
-			if (it == patches.end()) {
-				return { false, key.first, 0 };
+			if (it == patches.end() || key.second >= it->second.size()) {
+				return { false,{ key.first, 0 } };
 			}
 			it->second.erase(it->second.begin() + key.second);
 			if (it->second.empty()) {
 				patches.erase(it);
 			}
-			return { true, key.first, 0 };
+			return { true,{ key.first, 0 } };
 		}
 		template <auto func, size_t vtableIndex, typename T >
 		static PatcherResult RemoveHook(std::pair<uint64_t, size_t> key, T* ObjectInstance) {
-			throw NotImplementedException("Vmt hooks are not implemented yet");	
-			return { true, key.first, 0 };
+			throw NotImplementedException("Vmt hooks are not implemented yet");
+			return { true,{ key.first, 0 } };
 		}
 		template <auto func>
 		static PatcherResult RemovePatch(std::pair<uint64_t, size_t> key) {
+			auto expected = std::bit_cast<uint64_t>(AddressLibrary::ValueSmuggler<func, AddressLibrary::DllEntry>::value);
+			if (key.first != expected) return { false,{ key.first, 0 } };
 			auto it = patches.find(key.first);
-			if (it == patches.end()) {
-				return { false, key.first, 0 };
+			if (it == patches.end() || key.second >= it->second.size()) {
+				return { false,{ key.first, 0 } };
 			}
 			it->second.erase(it->second.begin() + key.second);
 			if (it->second.empty()) {
 				patches.erase(it);
 			}
-			return { true, key.first, 0 };
+			return { true,{ key.first, 0 } };
 		}
 
 	};

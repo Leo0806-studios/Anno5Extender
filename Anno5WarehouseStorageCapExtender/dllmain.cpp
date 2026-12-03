@@ -8,7 +8,11 @@
 #include <limits>
 #include <stdexcept>
 #include <Log.h>
-A5Ext::Logger logger;
+#include <Config.h>
+namespace Anno5WarehouseStorageCapExtender {
+
+	A5Ext::Logger logger;
+}
 BOOL APIENTRY DllMain( HMODULE hModule,
 					   DWORD  ul_reason_for_call,
 					   LPVOID lpReserved
@@ -26,45 +30,66 @@ BOOL APIENTRY DllMain( HMODULE hModule,
 	return TRUE;
 }
 uint32_t getNewCapFromConfigValue() {
-	//get the new cap value from the config file
+	Anno5WarehouseStorageCapExtender::logger.Log("Reading newCap value from config file\n");
+	static A5Ext::Config config = A5Ext::Config( "config", A5Ext::Config::ConfigFormat::JSON,"Anno5WarehouseStorageCapExtender");
+	using namespace Anno5WarehouseStorageCapExtender;
+	logger.Log(std::format("Config file path: {}\n", config.GetConfigPath().string()));
+	if (!config.DoesConfigFileExist()) {
+		logger.Log("Config file does not exist. Creating config file with default value of 999999\n");
+		config.CreateWithDefaultData(nlohmann::json::parse(R"({
+			"newCap": 999999
+		})"));
+		config.ExplicitWriteConfig();
+		logger.Log("Config file created with default value");
+	}
 
-	std::ifstream configFile(A5Ext::Module::GetInstance().GetFilePath().parent_path()/ "Anno5Extender/config/Anno5WarehouseStorageCapExtender/config.txt");
-	if (!configFile.is_open()) {
-		logger.Log("Failed to open config file.setting default value of 999999 \n");
-		return 999999;
-	}
-	std::string line;
-	while (std::getline(configFile, line)) {
-		if (line.find("newCap") != std::string::npos) {
-			const auto separator = line.find('=');
-			if (separator == std::string::npos) throw std::invalid_argument("Missing '=' for newCap");
-			const std::string value = line.substr(separator + 1);
-			const auto first = value.find_first_not_of(" \t\r");
-			if (first == std::string::npos || value[first] == '-')
-				throw std::invalid_argument("newCap must be a positive integer");
-			size_t consumed = 0;
-			const auto newCap = std::stoull(value, &consumed);
-			if (newCap == 0 || newCap > (std::numeric_limits<uint32_t>::max)() ||
-				value.find_first_not_of(" \t\r", consumed) != std::string::npos)
-				throw std::out_of_range("Invalid newCap value");
-			return static_cast<uint32_t>(newCap);
-		}
-	}
-	logger.Log("Failed to find newCap in config file. setting default value of 999999 \n");
-	return 999999;
+	config.ExplicitReadConfig();
+	A5Ext::Config::InConfigPath path;
+	path = path / "newCap";
+	uint32_t newCap = config.GetJsonProperty<uint32_t>(std::move(path));
+	logger.Log(std::format("Retrieved newCap value from config file: {}\n", newCap));
+	return newCap;
+
+
+	////get the new cap value from the config file
+	//
+	//std::ifstream configFile(A5Ext::Module::GetInstance().GetFilePath().parent_path()/ "Anno5Extender/config/Anno5WarehouseStorageCapExtender/config.txt");
+	//if (!configFile.is_open()) {
+	//	Anno5WarehouseStorageCapExtender::logger.Log("Failed to open config file.setting default value of 999999 \n");
+	//	return 999999;
+	//}
+	//std::string line;
+	//while (std::getline(configFile, line)) {
+	//	if (line.find("newCap") != std::string::npos) {
+	//		const auto separator = line.find('=');
+	//		if (separator == std::string::npos) throw std::invalid_argument("Missing '=' for newCap");
+	//		const std::string value = line.substr(separator + 1);
+	//		const auto first = value.find_first_not_of(" \t\r");
+	//		if (first == std::string::npos || value[first] == '-')
+	//			throw std::invalid_argument("newCap must be a positive integer");
+	//		size_t consumed = 0;
+	//		const auto newCap = std::stoull(value, &consumed);
+	//		if (newCap == 0 || newCap > (std::numeric_limits<uint32_t>::max)() ||
+	//			value.find_first_not_of(" \t\r", consumed) != std::string::npos)
+	//			throw std::out_of_range("Invalid newCap value");
+	//		return static_cast<uint32_t>(newCap);
+	//	}
+	//}
+	//Anno5WarehouseStorageCapExtender::logger.Log("Failed to find newCap in config file. setting default value of 999999 \n");
+	//return 999999;
 }
 uint32_t& address(uintptr_t base, uint32_t offset) {
 
 	return *(std::bit_cast<uint32_t*>(base + offset));
 }
 static bool PatchBytes() {
-	logger.Log("Patching bytes to extend warehouse storage cap\n");
+	Anno5WarehouseStorageCapExtender::logger.Log("Patching bytes to extend warehouse storage cap\n");
 	uint32_t newCap = 0;
 	try {
 		newCap = getNewCapFromConfigValue();
 	}
 	catch (const std::exception& error) {
-		logger.Log(std::string("Invalid cap configuration: ") + error.what());
+		Anno5WarehouseStorageCapExtender::logger.Log(std::string("Invalid cap configuration: ") + error.what());
 		return false;
 	}
 	auto& module = A5Ext::Module::GetInstance();
@@ -74,7 +99,7 @@ static bool PatchBytes() {
 	if (baseAddress == 0 || module.GetHandle() == nullptr ||
 		!GetModuleInformation(GetCurrentProcess(), module.GetHandle(), &moduleInfo, sizeof(moduleInfo)) ||
 		moduleInfo.SizeOfImage == 0) {
-		logger.Log("Failed to obtain the host module information; patches were not applied.\n");
+		Anno5WarehouseStorageCapExtender::logger.Log("Failed to obtain the host module information; patches were not applied.\n");
 		return false;
 	}
 
@@ -104,7 +129,7 @@ static bool PatchBytes() {
 	GetSystemInfo(&systemInfo);
 	const uintptr_t pageSize = static_cast<uintptr_t>(systemInfo.dwPageSize);
 	if (pageSize == 0 || (pageSize & (pageSize - 1)) != 0) {
-		logger.Log("Failed to obtain a valid memory page size; patches were not applied.\n");
+		Anno5WarehouseStorageCapExtender::logger.Log("Failed to obtain a valid memory page size; patches were not applied.\n");
 		return false;
 	}
 
@@ -134,7 +159,7 @@ static bool PatchBytes() {
 	for (const Patch& patch : patches) {
 		const uintptr_t target = baseAddress + static_cast<uintptr_t>(patch.offset);
 		if (target < baseAddress || target > imageEnd || imageEnd - target < sizeof(uint32_t)) {
-			logger.Log("A patch address is outside the host module; patches were not applied.\n");
+			Anno5WarehouseStorageCapExtender::logger.Log("A patch address is outside the host module; patches were not applied.\n");
 			return false;
 		}
 
@@ -153,7 +178,7 @@ static bool PatchBytes() {
 				DWORD oldProtection = 0;
 				if (!VirtualProtect(reinterpret_cast<void*>(page), pageSize,
 					PAGE_EXECUTE_READWRITE, &oldProtection)) {
-					logger.Log("Failed to change memory protection; patches were not applied.\n");
+					Anno5WarehouseStorageCapExtender::logger.Log("Failed to change memory protection; patches were not applied.\n");
 					return false;
 				}
 				protectedPageAddresses[protectedPageCount] = page;
@@ -176,19 +201,19 @@ static bool PatchBytes() {
 	const bool flushed = FlushInstructionCache(GetCurrentProcess(),
 		reinterpret_cast<void*>(baseAddress), moduleInfo.SizeOfImage) != FALSE;
 	const bool restored = protectionGuard.Restore();
-	if (!restored) logger.Log("Failed to restore memory protection after patching.\n");
-	if (!flushed) logger.Log("Failed to flush instruction cache after patching.\n");
-	logger.Log("Patching bytes to extend warehouse storage cap complete\n");
+	if (!restored) Anno5WarehouseStorageCapExtender::logger.Log("Failed to restore memory protection after patching.\n");
+	if (!flushed) Anno5WarehouseStorageCapExtender::logger.Log("Failed to flush instruction cache after patching.\n");
+	Anno5WarehouseStorageCapExtender::logger.Log("Patching bytes to extend warehouse storage cap complete\n");
 	
 	return flushed && restored;
 }
 
 extern "C"  __declspec(dllexport) bool AnnoPluginAbi Init() {
-	logger = std::move(A5Ext::Logger::Create("Anno5WarehouseStorageCapExtender"));
-	logger.Log("Anno5WarehouseStorageCapExtender initializing\n");
+	Anno5WarehouseStorageCapExtender::logger = std::move(A5Ext::Logger::Create("Anno5WarehouseStorageCapExtender"));
+	Anno5WarehouseStorageCapExtender::logger.Log("Anno5WarehouseStorageCapExtender initializing\n");
 	return PatchBytes();
 
 }
 extern "C" __declspec(dllexport) void AnnoPluginAbi Shutdown() {
-	logger.Log("shutting down Anno5WarehouseStorageCapExtender\n");
+	Anno5WarehouseStorageCapExtender::logger.Log("shutting down Anno5WarehouseStorageCapExtender\n");
 }

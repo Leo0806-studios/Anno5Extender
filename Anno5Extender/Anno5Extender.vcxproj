@@ -115,7 +115,7 @@
     <ClCompile>
       <WarningLevel>EnableAllWarnings</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;ANNO5EXTENDER_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;ANNO5EXTENDER_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -136,7 +136,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;ANNO5EXTENDER_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;ANNO5EXTENDER_EXPORTS;_WINDOWS;_USRDLL;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
@@ -164,6 +164,11 @@
   <ItemGroup>
     <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Graphics\Rendering\CDirect3D.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Files\CBackgroundLoaderListener.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CBackgroundResourceLoader.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CConfigFile.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CFileChangeManager.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Threading\CThread.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\World\Objects\CAccess.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\AI\Behaviour\CBehaviourAutoBuild.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Runtime\Support\CDIEngineInterface.h" />

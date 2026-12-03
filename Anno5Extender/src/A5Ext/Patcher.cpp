@@ -1,6 +1,8 @@
-#include "AddressLibrary/Anno2070/Runtime/Application/CGameApp.h"
-#include "Patcher.h"
+#include <cstring>
+#include <limits>
+#include <utility>
 #include "Log.h"
+#include "Patcher.h"
 namespace A5Ext {
 
 
@@ -12,15 +14,13 @@ namespace A5Ext {
 
 
 	}
-	 Patcher::BinaryPatch::RaiiMemProtectionGuard::~RaiiMemProtectionGuard() {
+	Patcher::BinaryPatch::RaiiMemProtectionGuard::~RaiiMemProtectionGuard() {
 		DWORD temp;
 		VirtualProtect(reinterpret_cast<void*>(address), size, oldProtection, &temp);
 	}
-	 Patcher::Patch::Patch(uint64_t address, std::vector<uint8_t> bytes) {
-		patch = BinaryPatch(address, bytes);
-		type = PatchType::BinaryPatch;
-	}
-	 Patcher::Patch::Patch(uint64_t address, void* lambda, HookPoint point) {
+	Patcher::Patch::Patch(uint64_t address, std::vector<uint8_t> bytes)
+		: patch(std::in_place_type<BinaryPatch>, address, std::move(bytes)), type(PatchType::BinaryPatch) {}
+	Patcher::Patch::Patch(uint64_t address, void* lambda, HookPoint point) {
 		switch (point) {
 			case HookPoint::Inline:
 				patch = safetyhook::create_inline(address, lambda);
@@ -38,8 +38,25 @@ namespace A5Ext {
 
 
 	}
+	Patcher::BinaryPatch::BinaryPatch(BinaryPatch&& other) noexcept
+		: oldBytes(std::move(other.oldBytes)), CrossesPageBoundary(other.CrossesPageBoundary), address(std::exchange(other.address, 0)) {}
+	Patcher::BinaryPatch& Patcher::BinaryPatch::operator=(BinaryPatch&& other) noexcept {
+		if (this != &other) {
+			
+			{
+				BinaryPatch previous(std::move(*this));
+			}
+			oldBytes = std::move(other.oldBytes);
+			CrossesPageBoundary = other.CrossesPageBoundary;
+			address = std::exchange(other.address, 0);
+		}
+		return *this;
+	}
 	Patcher::BinaryPatch::BinaryPatch(uintptr_t address, std::vector<uint8_t> bytes)
 	{
+		if (!address || bytes.size() > (std::numeric_limits<uintptr_t>::max)() - address) {
+			throw std::invalid_argument("Invalid patch address range");
+		}
 		if (bytes.empty()) {
 			throw std::invalid_argument("Bytes vector cannot be empty");
 		}
@@ -55,16 +72,13 @@ namespace A5Ext {
 			size_t firstPartSize = 0x1000 - (address & 0xFFF);
 			std::vector<uint8_t> firstPart(bytes.begin(), bytes.begin() + static_cast<int64_t>(firstPartSize));
 			std::vector<uint8_t> secondPart(bytes.begin() + static_cast<int64_t>(firstPartSize), bytes.end());
-			{
-				RaiiMemProtectionGuard guard(address, firstPartSize);
-				memcpy(oldBytes.data(), reinterpret_cast<void*>(address), firstPartSize);
-				memcpy(reinterpret_cast<void*>(address), firstPart.data(), firstPartSize);
-			}
-			{
-				RaiiMemProtectionGuard guard(address + firstPartSize, secondPart.size());
-				memcpy(oldBytes.data() + firstPartSize, reinterpret_cast<void*>(address + firstPartSize), secondPart.size());
-				memcpy(reinterpret_cast<void*>(address + firstPartSize), secondPart.data(), secondPart.size());
-			}
+			
+			RaiiMemProtectionGuard firstGuard(address, firstPartSize);
+			RaiiMemProtectionGuard secondGuard(address + firstPartSize, secondPart.size());
+			memcpy(oldBytes.data(), reinterpret_cast<void*>(address), firstPartSize);
+			memcpy(oldBytes.data() + firstPartSize, reinterpret_cast<void*>(address + firstPartSize), secondPart.size());
+			memcpy(reinterpret_cast<void*>(address), firstPart.data(), firstPartSize);
+			memcpy(reinterpret_cast<void*>(address + firstPartSize), secondPart.data(), secondPart.size());
 
 		}
 		else {
@@ -73,26 +87,25 @@ namespace A5Ext {
 			memcpy(reinterpret_cast<void*>(address), bytes.data(), bytes.size());
 		}
 
+		FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(address), bytes.size());
 		this->address = address;
 	}
 	Patcher::BinaryPatch::~BinaryPatch()
 	{
+		if (!address) return; 
 		try {
 			if (CrossesPageBoundary) {
 				size_t firstPartSize = 0x1000 - (address & 0xFFF);
-				{
-					RaiiMemProtectionGuard guard(address, firstPartSize);
-					memcpy(reinterpret_cast<void*>(address), oldBytes.data(), firstPartSize);
-				}
-				{
-					RaiiMemProtectionGuard guard(address + firstPartSize, oldBytes.size() - firstPartSize);
-					memcpy(reinterpret_cast<void*>(address + firstPartSize), oldBytes.data() + firstPartSize, oldBytes.size() - firstPartSize);
-				}
+				RaiiMemProtectionGuard firstGuard(address, firstPartSize);
+				RaiiMemProtectionGuard secondGuard(address + firstPartSize, oldBytes.size() - firstPartSize);
+				memcpy(reinterpret_cast<void*>(address), oldBytes.data(), firstPartSize);
+				memcpy(reinterpret_cast<void*>(address + firstPartSize), oldBytes.data() + firstPartSize, oldBytes.size() - firstPartSize);
 			}
 			else {
 				RaiiMemProtectionGuard guard(address, oldBytes.size());
 				memcpy(reinterpret_cast<void*>(address), oldBytes.data(), oldBytes.size());
 			}
+			FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void*>(address), oldBytes.size());
 		}
 		catch (const std::exception& e) {
 			Logger::GlobalLog("Exception in BinaryPatch destructor: " + std::string(e.what()));

@@ -58,8 +58,9 @@ namespace A5Ext {
 		AnnoDll void SetStringInToml(InConfigPath path, const std::string& value);
 		AnnoDll void SetStringInIni(InConfigPath path, const std::string& value);
 	public:
-		AnnoDll Config(std::string name, ConfigFormat format, std::string SubDirectory = "");
-		AnnoDll Config(std::filesystem::path path, ConfigFormat format);
+		AnnoDll Config(std::string name, ConfigFormat format, std::string SubDirectory);
+
+		AnnoDll Config(ConfigFormat format, std::filesystem::path absolutePath );
 		AnnoDll Config(const Config&) = delete;
 		AnnoDll Config(Config&&)noexcept;
 		AnnoDll Config& operator=(const Config&) = delete;

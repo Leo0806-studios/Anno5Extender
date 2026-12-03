@@ -124,6 +124,7 @@ namespace A5Ext {
 	Plugin::Plugin(HMODULE moduleHandle, const std::string& pluginName)
 		: moduleHandle(moduleHandle)
 	{
+		this->pluginName = pluginName;
 #pragma warning(push)
 #pragma warning(disable: 4191) // Disable the warning for reinterpret_cast from function pointer
 		auto sha256Opt = Module::GetSha256FromFile(moduleHandle);

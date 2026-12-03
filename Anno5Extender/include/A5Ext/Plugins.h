@@ -10,10 +10,11 @@
 #include "Macros.h"
 namespace A5Ext {
 #pragma warning(push)
-#pragma warning(disable:4820) // Alignment padding for the plugin initialization flag.
+#pragma warning(disable:4820)
 	class Plugin {
 		bool(AnnoPluginAbi* init)();
 		void(AnnoPluginAbi* shutdown)();
+		std::string pluginName;
 		HMODULE moduleHandle = nullptr;
 		bool initialized = false;
 		std::array<uint8_t, 256 / 8> sha256{{0}};
@@ -38,6 +39,9 @@ namespace A5Ext {
 		}
 		uint64_t GetVersion() const {
 			return version;
+		}
+		const std::string& GetName() {
+			return pluginName;
 		}
 	};
 

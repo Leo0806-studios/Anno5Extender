@@ -160,6 +160,9 @@ namespace A5Ext {
 				"Serialized config exceeds stream write limit");
 
 		try {
+			const auto parent = configPath.parent_path();
+			if (!parent.empty())
+				std::filesystem::create_directories(parent);
 			std::ofstream file;
 			file.exceptions(std::ios::failbit | std::ios::badbit);
 
@@ -379,14 +382,24 @@ namespace A5Ext {
 		auto directory =
 			Module::GetInstance().GetFilePath().parent_path()
 			/ Module::ExtenderDirName / "config";
-
 		if (!SubDirectory.empty())
 			directory /= SubDirectory;
 
 		configPath = directory / name;
+		switch (format) {
+			case ConfigFormat::INI:
+				configPath.replace_extension(".ini");
+				break;
+			case ConfigFormat::JSON:
+				configPath.replace_extension(".json");
+				break;
+			case ConfigFormat::TOML:
+				configPath.replace_extension(".toml");
+				break;
+		}
 	}
 
-	A5Ext::Config::Config(std::filesystem::path path, ConfigFormat format) : format(format), configPath(std::move(path))
+	A5Ext::Config::Config(ConfigFormat format, std::filesystem::path path) : format(format), configPath(std::move(path))
 	{
 	}
 
@@ -461,6 +474,7 @@ namespace A5Ext {
 
 	AnnoDll void Config::CreateWithDefaultData(const std::variant<nlohmann::json, toml::table, inih::INIReader>& defaultData)
 	{
+		Logger::GlobalLog("Creating config file with default data: " + configPath.string());
 		if (std::holds_alternative<nlohmann::json>(defaultData) && format != ConfigFormat::JSON)
 		{
 			throw ConfigFormatMismatchException("Default data format does not match configuration format");
