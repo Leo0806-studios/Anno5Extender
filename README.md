@@ -14,7 +14,7 @@ install instructions
 3. copy the build upc_r2_loader64.dll in your anno root (or take it from the release archive once i can be bothered to set it up)
 4. copy the Anno5Extender.dll into the anno root folder
 5. steps past here might be unnecesary in the future
-6. create a folder called Anno5Extender in the root anno dir
+~~6. create a folder called Anno5Extender in the root anno dir~~ not neccesary anymore. the loader will create missing folders
 
 
 

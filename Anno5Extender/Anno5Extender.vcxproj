@@ -152,6 +152,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\A5Ext\AddressLibrary\GlobalObjects.cpp" />
     <ClCompile Include="src\A5Ext\AddressLibrary\IntitRuntimeBindings.cpp" />
     <ClCompile Include="src\A5Ext\Config.cpp" />
     <ClCompile Include="src\A5Ext\Patcher.cpp" />
@@ -163,7 +164,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\GlobalObjects.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Graphics\Rendering\CDirect3D.h" />
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Memory\Pools\CFreeingObjectPool.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Files\CBackgroundLoaderListener.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CBackgroundResourceLoader.h" />
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CConfigFile.h" />

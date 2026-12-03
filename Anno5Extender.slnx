@@ -3,6 +3,9 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Project Path="Anno5Extender/Anno5Extender.vcxproj" Id="24d6230c-4286-4050-b0c9-e4ca74ff2737" />
   <Project Path="Anno5ImguiInspector/Anno5ImguiInspector.vcxproj" Id="ae34deb4-14ff-4822-94c9-ea28f64a3947" />
   <Project Path="Anno5ImguiInterface/Anno5ImguiInterface.vcxproj" Id="9227ae93-04d1-4469-952c-7925d8a56dc6" />

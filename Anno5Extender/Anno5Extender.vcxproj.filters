@@ -87,6 +87,9 @@
     <ClCompile Include="src\A5Ext\Patcher.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\A5Ext\AddressLibrary\GlobalObjects.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\A5Ext\AddressLibrary\AddressTemplate.h">
@@ -156,6 +159,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Resources\Support\CFileChangeManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\Memory\Pools\CFreeingObjectPool.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\A5Ext\AddressLibrary\Anno2070\GlobalObjects.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

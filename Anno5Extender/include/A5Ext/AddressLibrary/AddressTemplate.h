@@ -6,23 +6,28 @@
 #include <concepts>
 #include <type_traits>
 namespace  A5Ext::AddressLibrary {
+	
 	template <uint64_t RVA, typename T>
 	class AddressTemplate {
-		static constexpr uint64_t rva = RVA;
+				static constexpr uint64_t rva = RVA;
 		using type = T;
 		inline static uint64_t address = 0;
+		inline static T* pointer = nullptr;
 	public:
-		static T* Get() /*not any kind of function pointer*/ requires std::is_pointer_v<T>&&(!std::is_function_v<std::remove_pointer_t<T>>) {
+
+		static T Get() requires std::is_function_v<std::remove_pointer_t<T>> {
 			if (address == 0) {
 				address = Module::GetInstance().GetBaseAddress() + rva;
-			}
-			return std::bit_cast<T*>(address);
-		}
-		static T Get()/* T is function pointer*/requires std::is_pointer_v<T>&& std::is_function_v<std::remove_pointer_t<T>> {
-			if (address == 0) {
-				address = Module::GetInstance().GetBaseAddress() + rva;
+				pointer = std::bit_cast<T*>(address);
 			}
 			return std::bit_cast<T>(address);
+		}
+		static T& Get() requires (!std::is_function_v<std::remove_pointer_t<T>>) {
+			if (address == 0) {
+				address = Module::GetInstance().GetBaseAddress() + rva;
+				pointer = std::bit_cast<T*>(address);
+			}
+			return *pointer;
 		}
 
 	};
